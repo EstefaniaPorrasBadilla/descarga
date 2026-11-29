@@ -4,10 +4,11 @@ import * as A from "./analisis.js";
 import * as gh from "./github.js";
 import * as voz from "./voz.js";
 import * as fotoUtil from "./foto.js";
+import * as qr from "./qr.js";
 import { sincronizar, foto as traerFoto } from "./sincronizar.js";
 import { entradasDemo, frasesDemo } from "./demo.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 const API = params.get("api") || "https://api.github.com";
@@ -73,6 +74,7 @@ const CHISPAS = [
 
 // ---------- Inicio ----------
 async function iniciar() {
+  const delEnlace = DEMO ? null : tomarEnlaceDeConexion();
   await datos.abrir(DEMO ? "descarga-demo" : "descarga");
   ajustes = { ...ajustes, ...leerLS("ajustes", {}) };
   config = DEMO ? null : leerLS("github", null);
@@ -94,7 +96,16 @@ async function iniciar() {
   pintarNube();
   if (!DEMO && !leerLS("bienvenida", false)) mostrarBienvenida();
   sincronizarAhora();
+  if (delEnlace !== null) conectarConCodigo(delEnlace);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// Si la app se abrió desde el código QR, saca la conexión del enlace y la borra de la barra de direcciones.
+function tomarEnlaceDeConexion() {
+  if (!location.hash.startsWith("#conectar=")) return null;
+  const d = qr.leerEnlace(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  return d;
 }
 
 async function recargar() {
@@ -694,14 +705,25 @@ async function estrellaDesdeEntrada() {
 
 // ---------- Ajustes ----------
 function abrirAjustes() {
+  llenarAjustes();
+  if (!$("#d-ajustes").open) $("#d-ajustes").showModal();
+}
+
+function llenarAjustes() {
   $("#aj-nombre").value = ajustes.nombre || "";
   $("#aj-idioma").value = ajustes.idioma || "es-MX";
   $("#aj-owner").value = config?.owner || "";
   $("#aj-repo").value = config?.repo || "diario-de-descarga";
   $("#aj-token").value = config?.token || "";
   pintarEstadoGitHub();
+  pintarOtroDispositivo();
   $("#aj-version").textContent = `Versión ${VERSION} · ${entradas.length} ${entradas.length === 1 ? "descarga" : "descargas"} en este dispositivo`;
-  $("#d-ajustes").showModal();
+}
+
+// Conectada: puede mostrar su código a otro dispositivo. Sin conectar: puede escanear el de otro.
+function pintarOtroDispositivo() {
+  $("#aj-qr-bloque").hidden = DEMO || !config;
+  $("#aj-escanear-bloque").hidden = DEMO || !!config;
 }
 
 async function pintarEstadoGitHub(msg, ok) {
@@ -714,6 +736,25 @@ async function pintarEstadoGitHub(msg, ok) {
   el.textContent = `✓ Conectada a ${config.owner}/${config.repo}${ultima ? ` · última vez ${hora(ultima)} del ${new Date(ultima).getDate()} ${A.MESES_CORTOS[new Date(ultima).getMonth()]}` : ""}`;
 }
 
+// Prueba la llave, revisa que el repositorio sea privado, guarda la conexión y sube lo pendiente.
+async function probarYGuardar(owner, repo, token, api = API) {
+  try {
+    const info = await gh.cliente({ owner, repo, token, api }).probar();
+    if (!info.privado) return { ok: false, mensaje: "Ese repositorio es PÚBLICO: cualquiera podría leerlo. Hazlo privado en GitHub antes de guardar tu diario ahí." };
+    config = { owner, repo, token, rama: info.rama, api };
+    guardarLS("github", config);
+    await sincronizarAhora();
+    return estadoNube === "ok" ? { ok: true, nombre: info.nombre } : { ok: false, mensaje: errorNubeLargo };
+  } catch (err) {
+    return {
+      ok: false,
+      mensaje: err.estado === 401 ? "GitHub no aceptó la llave. ¿La copiaste completa? ¿Ya venció?"
+        : err.estado === 404 ? "No encuentro ese repositorio con esa llave. Revisa el usuario, el nombre y que la llave tenga acceso a ese repositorio."
+        : err.estado === 0 ? "Sin conexión a internet." : `GitHub respondió: ${err.message}`,
+    };
+  }
+}
+
 async function conectar() {
   if (DEMO) return;
   const owner = $("#aj-owner").value.trim().replace(/^@/, "");
@@ -721,21 +762,9 @@ async function conectar() {
   const token = $("#aj-token").value.trim();
   if (!owner || !token) { pintarEstadoGitHub("Falta tu usuario o la llave.", false); return; }
   pintarEstadoGitHub("Probando la conexión…", true);
-  try {
-    const info = await gh.cliente({ owner, repo, token, api: API }).probar();
-    if (!info.privado) { pintarEstadoGitHub("Ese repositorio es PÚBLICO: cualquiera podría leerlo. Hazlo privado en GitHub antes de guardar tu diario ahí.", false); return; }
-    config = { owner, repo, token, rama: info.rama, api: API };
-    guardarLS("github", config);
-    pintarEstadoGitHub(`✓ Conectada a ${info.nombre} (privado). Subiendo lo que tengas…`, true);
-    await sincronizarAhora();
-    if (estadoNube === "ok") pintarEstadoGitHub(`✓ Conectada a ${info.nombre} (privado). Todo está guardado.`, true);
-    else pintarEstadoGitHub(errorNubeLargo, false);
-  } catch (err) {
-    const t = err.estado === 401 ? "GitHub no aceptó la llave. ¿La copiaste completa? ¿Ya venció?"
-      : err.estado === 404 ? "No encuentro ese repositorio con esa llave. Revisa el usuario, el nombre y que la llave tenga acceso a ese repositorio."
-      : err.estado === 0 ? "Sin conexión a internet." : `GitHub respondió: ${err.message}`;
-    pintarEstadoGitHub(t, false);
-  }
+  const r = await probarYGuardar(owner, repo, token);
+  pintarOtroDispositivo();
+  pintarEstadoGitHub(r.ok ? `✓ Conectada a ${r.nombre} (privado). Todo está guardado.` : r.mensaje, r.ok);
 }
 
 function desconectar() {
@@ -745,7 +774,60 @@ function desconectar() {
   quitarLS("github");
   $("#aj-token").value = "";
   pintarEstadoGitHub();
+  pintarOtroDispositivo();
   pintarNube();
+}
+
+// ---------- Pasar la conexión a otro dispositivo (código QR) ----------
+async function mostrarQR() {
+  if (!config) return;
+  const caja = $("#qr-caja");
+  caja.innerHTML = '<p class="pista">Preparando tu código…</p>';
+  $("#d-qr").showModal();
+  try {
+    const datosQR = { o: config.owner, r: config.repo, t: config.token };
+    if (config.api && config.api !== "https://api.github.com") datosQR.a = config.api;
+    const svg = await qr.qrSVG(qr.enlaceConexion(location.origin + location.pathname, datosQR));
+    if ($("#d-qr").open) caja.innerHTML = svg;
+  } catch {
+    caja.innerHTML = '<p class="pista">No pude dibujar el código. Revisa tu internet y vuelve a intentarlo.</p>';
+  }
+}
+
+let apagarCamara = null;
+async function abrirEscaner() {
+  const estado = $("#esc-estado");
+  estado.textContent = "Abriendo la cámara…";
+  $("#d-escanear").showModal();
+  try {
+    const apagar = await qr.escanear($("#esc-video"), (texto) => {
+      const d = qr.leerEnlace(texto);
+      if (d === null) { estado.textContent = "Ese código no es de Descarga. Apunta al que muestra tu otro dispositivo."; return true; }
+      $("#d-escanear").close();
+      conectarConCodigo(d);
+      return false;
+    });
+    if (!$("#d-escanear").open) { apagar(); return; }
+    apagarCamara = apagar;
+    estado.textContent = "Apunta al código. Se lee solo.";
+  } catch (err) {
+    estado.textContent = err?.name === "NotAllowedError"
+      ? "Necesito permiso para usar la cámara. Cierra, vuelve a tocar «Escanear código» y, cuando te pregunte, toca «Permitir»."
+      : "No pude abrir la cámara en este dispositivo.";
+  }
+}
+
+async function conectarConCodigo(d) {
+  if (DEMO) return;
+  if (!d) { aviso("No pude leer ese código. Vuelve a mostrarlo en tu otro dispositivo y escanéalo otra vez.", 5000); return; }
+  if (config && config.owner === d.o && config.repo === d.r && config.token === d.t) { aviso("Este dispositivo ya estaba conectado ✓", 4000); return; }
+  if (!confirm(`¿Conectar este dispositivo a tu repositorio ${d.o}/${d.r}?`)) return;
+  // Solo en pruebas locales se acepta otra dirección de GitHub dentro del código.
+  const api = d.a && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? d.a : API;
+  aviso("Conectando con tu GitHub…", 15000);
+  const r = await probarYGuardar(d.o, d.r, d.t, api);
+  aviso(r.ok ? "✓ Listo: este dispositivo ya guarda en tu GitHub." : r.mensaje, 6000);
+  if ($("#d-ajustes").open) llenarAjustes();
 }
 
 function exportar() {
@@ -873,8 +955,18 @@ function enlazar() {
   $("#aj-conectar").onclick = conectar;
   $("#aj-desconectar").onclick = desconectar;
   $("#aj-exportar").onclick = exportar;
+  $("#aj-mostrar-qr").onclick = mostrarQR;
+  $("#aj-escanear").onclick = abrirEscaner;
+  $("#d-qr").addEventListener("close", () => { $("#qr-caja").innerHTML = ""; });
+  $("#d-escanear").addEventListener("close", () => { apagarCamara?.(); apagarCamara = null; });
 
   window.addEventListener("online", () => sincronizarAhora());
+  // Si el código se abre con la app ya abierta en esa pestaña, solo cambia el #: no se recarga la página.
+  window.addEventListener("hashchange", () => {
+    if (DEMO) return;
+    const d = tomarEnlaceDeConexion();
+    if (d !== null) conectarConCodigo(d);
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && Date.now() - ultimaSync > 30_000) sincronizarAhora();
     if (document.visibilityState === "visible") pintarSoltar();

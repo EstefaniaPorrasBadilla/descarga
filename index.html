@@ -24,6 +24,7 @@
     <symbol id="i-mente" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16v-5M10 16V6M14 16v-8M18 16v-3"/></symbol>
     <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></symbol>
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v2M14 20h2M18 18h2v2"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -175,6 +176,15 @@
       <h4>Guardar en GitHub</h4>
       <p class="pista">Así tus descargas quedan en tu repositorio privado y las ves igual en la compu y en el celular.</p>
       <div class="estado-github" id="aj-estado"></div>
+      <div class="bloque-qr" id="aj-qr-bloque" hidden>
+        <p><strong>¿Tu celular todavía no guarda en GitHub?</strong> Conéctalo con un código, sin copiar la llave.</p>
+        <button type="button" class="btn-primario" id="aj-mostrar-qr"><svg><use href="#i-qr"/></svg>Conectar mi celular</button>
+      </div>
+      <div class="bloque-qr" id="aj-escanear-bloque" hidden>
+        <p><strong>¿Ya está conectado otro dispositivo?</strong> Ahí toca ⚙️ → «Conectar mi celular» y escanea su código desde aquí.</p>
+        <button type="button" class="btn-primario" id="aj-escanear"><svg><use href="#i-qr"/></svg>Escanear código</button>
+        <p class="pista">O llena los datos a mano:</p>
+      </div>
       <label class="campo">Tu usuario de GitHub<input id="aj-owner" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label class="campo">Repositorio privado<input id="aj-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="diario-de-descarga"></label>
       <label class="campo">Llave de acceso<input id="aj-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
@@ -208,6 +218,37 @@
         <button type="button" class="btn-secundario" id="aj-exportar">Descargar todo en un archivo</button>
       </div>
       <p class="pista" id="aj-version"></p>
+    </form>
+  </dialog>
+
+  <!-- Mostrar el código para conectar otro dispositivo -->
+  <dialog class="hoja" id="d-qr">
+    <form method="dialog" class="hoja-cuerpo">
+      <header class="hoja-cabeza">
+        <h3>Conecta tu celular</h3>
+        <button class="icono-btn" value="cerrar" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <ol class="pasos">
+        <li>En tu celular abre <strong>Descarga</strong> y toca ⚙️.</li>
+        <li>Toca <strong>Escanear código</strong> y apunta a este cuadro.</li>
+        <li>Toca <strong>Aceptar</strong>. ¡Listo!</li>
+      </ol>
+      <div class="qr" id="qr-caja"></div>
+      <p class="pista">🔒 Este código lleva tu llave: no le tomes foto ni lo compartas. Al cerrar esta ventana desaparece.</p>
+      <button class="btn-primario ancho" value="listo">Listo</button>
+    </form>
+  </dialog>
+
+  <!-- Escanear el código de otro dispositivo -->
+  <dialog class="hoja" id="d-escanear">
+    <form method="dialog" class="hoja-cuerpo">
+      <header class="hoja-cabeza">
+        <h3>Escanea el código</h3>
+        <button class="icono-btn" value="cerrar" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <p class="pista">Apunta la cámara al código que se ve en tu otro dispositivo.</p>
+      <div class="visor"><video id="esc-video" muted playsinline></video><div class="visor-marco"></div></div>
+      <p class="pista centro" id="esc-estado" role="status"></p>
     </form>
   </dialog>
 

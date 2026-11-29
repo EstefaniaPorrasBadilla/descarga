@@ -1,9 +1,9 @@
 // Descarga · funciona sin internet. Primero intenta la red (para tener siempre lo último)
 // y si no hay conexión usa la copia guardada.
-const VERSION = "descarga-v1.0.0";
+const VERSION = "descarga-v1.1.0";
 const ARCHIVOS = [
   "./", "index.html", "estilos.css", "manifest.webmanifest",
-  "js/app.js", "js/analisis.js", "js/datos.js", "js/github.js", "js/sincronizar.js", "js/voz.js", "js/foto.js", "js/demo.js",
+  "js/app.js", "js/analisis.js", "js/datos.js", "js/github.js", "js/sincronizar.js", "js/voz.js", "js/foto.js", "js/qr.js", "js/demo.js",
   "iconos/icono.svg", "iconos/icon-192.png", "iconos/icon-512.png",
 ];
 

@@ -24,12 +24,14 @@ Este repositorio solo tiene el **código** de la app. Las descargas se guardan e
    - `frases.md`: las frases guardadas con ⭐.
 3. La app se niega a guardar en un repositorio público.
 
-La llave es un *fine-grained token* de GitHub, restringido a ese repositorio, con permiso de lectura y escritura en *Contents*. Se pega una vez en cada dispositivo y vive solo en ese navegador.
+La llave es un *fine-grained token* de GitHub, restringido a ese repositorio, con permiso de lectura y escritura en *Contents*. Vive solo en el navegador de cada dispositivo.
+
+**Conectar otro dispositivo sin copiar la llave:** en el que ya está conectado, ⚙️ → «Conectar mi celular» muestra un código QR. En el nuevo, ⚙️ → «Escanear código» (o la cámara del celular). El código lleva la conexión en el fragmento `#` del enlace, que el navegador nunca manda al servidor. La app lo borra de la barra de direcciones en cuanto lo lee y pregunta antes de conectar. El código desaparece al cerrar la ventana.
 
 ## Archivos
 
 - `index.html`, `estilos.css`, `manifest.webmanifest`, `sw.js` (funciona sin conexión), `iconos/`
-- `js/app.js`: pantallas. `js/analisis.js`: palabras, frases y patrones, sin IA. `js/sincronizar.js` y `js/github.js`: ida y vuelta con GitHub. `js/voz.js`: dictado continuo. `js/foto.js`: achica la foto y lee la letra con Tesseract.js, que se descarga solo al usarlo. `js/datos.js`: almacén local. `js/demo.js`: textos inventados para la demostración.
+- `js/app.js`: pantallas. `js/analisis.js`: palabras, frases y patrones, sin IA. `js/sincronizar.js` y `js/github.js`: ida y vuelta con GitHub. `js/voz.js`: dictado continuo. `js/foto.js`: achica la foto y lee la letra con Tesseract.js, que se descarga solo al usarlo. `js/qr.js`: dibuja y lee el código para conectar otro dispositivo (qrcode-generator y jsQR, que también se descargan solo al usarlos). `js/datos.js`: almacén local. `js/demo.js`: textos inventados para la demostración.
 
 ## Probar en la compu
 
