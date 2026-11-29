@@ -1,0 +1,17 @@
+{
+  "name": "Descarga · mi diario",
+  "short_name": "Descarga",
+  "description": "Suelto lo que traigo en la cabeza y veo lo que mi mente repite.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF5EE",
+  "theme_color": "#2E2A5A",
+  "icons": [
+    { "src": "iconos/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

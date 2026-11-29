@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Descarga</title>
+  <meta name="description" content="Mi diario de descarga: suelto lo que traigo en la cabeza y veo lo que mi mente repite.">
+  <meta name="theme-color" content="#2E2A5A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+    <symbol id="i-pluma" viewBox="0 0 24 24"><path d="M4 20c4-1 7-3 10-6l5-5a2.8 2.8 0 0 0-4-4l-5 5c-3 3-5 6-6 10z"/><path d="M14 5l5 5"/></symbol>
+    <symbol id="i-mente" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16v-5M10 16V6M14 16v-8M18 16v-3"/></symbol>
+    <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+    <symbol id="i-nube" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="arriba">
+      <div class="marca"><img src="iconos/icono.svg" alt="" width="28" height="28"> Descarga</div>
+      <button class="estado-nube" id="btn-nube" type="button"><svg><use href="#i-nube"/></svg><span id="txt-nube">Solo aquí</span></button>
+      <button class="icono-btn" id="btn-ajustes" type="button" aria-label="Ajustes"><svg><use href="#i-ajustes"/></svg></button>
+    </header>
+
+    <div class="aviso-demo" id="aviso-demo" hidden>Modo demostración · datos inventados · no se guarda en GitHub</div>
+
+    <main>
+      <!-- SOLTAR -->
+      <section class="vista activa" id="v-soltar" aria-label="Soltar">
+        <div class="saludo">
+          <p class="fecha" id="hoy-fecha"></p>
+          <h1 id="hoy-saludo">¿Qué traes en la cabeza?</h1>
+        </div>
+
+        <button class="tarjeta-semana" id="tarjeta-semana" type="button" hidden>
+          <span class="brillo"></span>
+          <span><strong>Tu semana está lista</strong><small id="tarjeta-semana-txt"></small></span>
+          <svg><use href="#i-play"/></svg>
+        </button>
+
+        <div class="lienzo" id="lienzo">
+          <textarea id="texto" placeholder="Suelta aquí lo que traes. Nadie más lo va a leer." aria-label="Lo que traes en la cabeza"></textarea>
+          <div class="foto-previa" id="foto-previa" hidden>
+            <img id="foto-img" alt="Foto adjunta">
+            <div class="foto-acciones">
+              <button type="button" class="chip" id="btn-leer-letra">Leer la letra</button>
+              <button type="button" class="chip" id="btn-quitar-foto">Quitar foto</button>
+            </div>
+          </div>
+          <div class="pie-lienzo">
+            <span id="contador">0 palabras</span>
+            <button type="button" class="chip suave" id="btn-chispa"><svg><use href="#i-chispa"/></svg>¿Por dónde empiezo?</button>
+          </div>
+          <div class="volando" id="volando" aria-hidden="true"></div>
+        </div>
+
+        <div class="controles">
+          <button type="button" class="redondo" id="btn-foto" aria-label="Agregar foto"><svg><use href="#i-cam"/></svg></button>
+          <button type="button" class="mic" id="btn-voz" aria-label="Hablar"><span class="ondas"></span><svg><use href="#i-mic"/></svg></button>
+          <button type="button" class="soltar" id="btn-soltar" disabled><svg><use href="#i-flecha"/></svg><span>Soltar</span></button>
+        </div>
+        <p class="voz-estado" id="voz-estado" aria-live="polite"></p>
+        <input type="file" id="in-foto" accept="image/*" hidden>
+
+        <div class="despues" id="despues" hidden>
+          <p class="despues-titulo">Listo. Ya no tienes que cargarlo aquí adentro.</p>
+          <p class="despues-pregunta">¿Cómo te sientes ahora?</p>
+          <div class="animos" id="animos">
+            <button type="button" data-animo="ligera">🌬️ Más ligera</button>
+            <button type="button" data-animo="igual">🌤️ Igual</button>
+            <button type="button" data-animo="cargada">🌧️ Todavía cargada</button>
+          </div>
+          <p class="despues-cifra" id="despues-cifra"></p>
+        </div>
+
+        <div class="hoy-resumen" id="hoy-resumen"></div>
+        <div class="eco" id="eco" hidden></div>
+      </section>
+
+      <!-- MI MENTE -->
+      <section class="vista" id="v-mente" aria-label="Mi mente">
+        <div class="segmento" id="seg-periodo" role="tablist">
+          <button type="button" data-periodo="dia">Día</button>
+          <button type="button" data-periodo="semana" class="activo">Semana</button>
+          <button type="button" data-periodo="mes">Mes</button>
+          <button type="button" data-periodo="anio">Año</button>
+        </div>
+        <div class="navegador">
+          <button type="button" class="icono-btn" id="btn-antes" aria-label="Anterior"><svg><use href="#i-izq"/></svg></button>
+          <h2 id="nombre-periodo"></h2>
+          <button type="button" class="icono-btn" id="btn-despues" aria-label="Siguiente"><svg><use href="#i-der"/></svg></button>
+        </div>
+        <div id="mente"></div>
+      </section>
+
+      <!-- COSECHA -->
+      <section class="vista" id="v-cosecha" aria-label="Cosecha">
+        <div class="segmento" id="seg-cosecha">
+          <button type="button" data-cosecha="frases" class="activo">Frases</button>
+          <button type="button" data-cosecha="archivo">Todo lo que soltaste</button>
+        </div>
+        <div id="cosecha"></div>
+      </section>
+    </main>
+
+    <nav class="pestanas">
+      <button type="button" data-vista="soltar" class="activo"><svg><use href="#i-pluma"/></svg>Soltar</button>
+      <button type="button" data-vista="mente"><svg><use href="#i-mente"/></svg>Mi mente</button>
+      <button type="button" data-vista="cosecha"><svg><use href="#i-hoja"/></svg>Cosecha</button>
+    </nav>
+  </div>
+
+  <!-- Historia semanal -->
+  <div class="historia" id="historia" hidden>
+    <div class="historia-barras" id="historia-barras"></div>
+    <button type="button" class="historia-cerrar" id="historia-cerrar" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    <div class="historia-lamina" id="historia-lamina"></div>
+    <button type="button" class="historia-zona izq" id="historia-izq" aria-label="Anterior"></button>
+    <button type="button" class="historia-zona der" id="historia-der" aria-label="Siguiente"></button>
+  </div>
+
+  <!-- Una descarga -->
+  <dialog class="hoja" id="d-entrada">
+    <form method="dialog" class="hoja-cuerpo" id="f-entrada">
+      <header class="hoja-cabeza">
+        <h3 id="entrada-fecha"></h3>
+        <button class="icono-btn" value="cerrar" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <img class="entrada-foto" id="entrada-foto" alt="" hidden>
+      <textarea id="entrada-texto" aria-label="Texto de la descarga"></textarea>
+      <p class="pista">Para guardar una frase: selecciónala con el dedo y toca ⭐.</p>
+      <div class="animos chicos" id="entrada-animos">
+        <button type="button" data-animo="ligera">🌬️ Ligera</button>
+        <button type="button" data-animo="igual">🌤️ Igual</button>
+        <button type="button" data-animo="cargada">🌧️ Cargada</button>
+      </div>
+      <div class="hoja-acciones">
+        <button type="button" class="btn-secundario" id="entrada-estrella"><svg><use href="#i-estrella"/></svg>Guardar frase</button>
+        <button type="button" class="btn-primario" id="entrada-guardar">Guardar cambios</button>
+      </div>
+      <button type="button" class="btn-peligro" id="entrada-borrar"><svg><use href="#i-borrar"/></svg>Borrar esta descarga</button>
+    </form>
+  </dialog>
+
+  <!-- Ajustes -->
+  <dialog class="hoja" id="d-ajustes">
+    <form method="dialog" class="hoja-cuerpo" id="f-ajustes">
+      <header class="hoja-cabeza">
+        <h3>Ajustes</h3>
+        <button class="icono-btn" value="cerrar" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </header>
+
+      <label class="campo">¿Cómo te llamo?<input id="aj-nombre" autocomplete="given-name" placeholder="Tu nombre"></label>
+
+      <h4>Guardar en GitHub</h4>
+      <p class="pista">Así tus descargas quedan en tu repositorio privado y las ves igual en la compu y en el celular.</p>
+      <div class="estado-github" id="aj-estado"></div>
+      <label class="campo">Tu usuario de GitHub<input id="aj-owner" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="campo">Repositorio privado<input id="aj-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="diario-de-descarga"></label>
+      <label class="campo">Llave de acceso<input id="aj-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <details class="ayuda">
+        <summary>¿Cómo saco la llave?</summary>
+        <ol>
+          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a>.</li>
+          <li>Ponle de nombre «Descarga» y la duración más larga que te deje.</li>
+          <li>En <em>Repository access</em> elige <em>Only select repositories</em> y marca solo tu repositorio del diario.</li>
+          <li>En <em>Permissions → Contents</em> elige <em>Read and write</em>.</li>
+          <li>Toca <em>Generate token</em>, cópiala y pégala aquí. Hazlo una vez en cada dispositivo.</li>
+        </ol>
+      </details>
+      <div class="fila-botones">
+        <button type="button" class="btn-primario" id="aj-conectar">Probar y guardar</button>
+        <button type="button" class="btn-secundario" id="aj-desconectar">Desconectar</button>
+      </div>
+
+      <h4>Voz</h4>
+      <label class="campo">Idioma del dictado
+        <select id="aj-idioma">
+          <option value="es-MX">Español (México)</option>
+          <option value="es-CR">Español (Costa Rica)</option>
+          <option value="es-US">Español (Estados Unidos)</option>
+          <option value="es-ES">Español (España)</option>
+        </select>
+      </label>
+
+      <h4>Tus datos</h4>
+      <div class="fila-botones">
+        <button type="button" class="btn-secundario" id="aj-exportar">Descargar todo en un archivo</button>
+      </div>
+      <p class="pista" id="aj-version"></p>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
