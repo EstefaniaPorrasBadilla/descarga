@@ -8,7 +8,7 @@ import * as qr from "./qr.js";
 import { sincronizar, foto as traerFoto } from "./sincronizar.js";
 import { entradasDemo, frasesDemo } from "./demo.js";
 
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 const API = params.get("api") || "https://api.github.com";
@@ -968,6 +968,8 @@ function enlazar() {
     if (d !== null) conectarConCodigo(d);
   });
   document.addEventListener("visibilitychange", () => {
+    // Con la app en segundo plano el dictado no funciona: se pausa y el texto se queda.
+    if (document.visibilityState === "hidden" && dictado) dictado.parar("Pausé el micrófono porque saliste de la app. Tócalo para seguir: tu texto está aquí.");
     if (document.visibilityState === "visible" && Date.now() - ultimaSync > 30_000) sincronizarAhora();
     if (document.visibilityState === "visible") pintarSoltar();
   });

@@ -39,7 +39,8 @@ La llave es un *fine-grained token* de GitHub, restringido a ese repositorio, co
 
 ## Límites conocidos
 
-- El dictado usa el reconocimiento de voz del navegador: funciona en Chrome (Android y compu) y necesita internet.
+- El dictado usa el reconocimiento de voz del navegador: funciona en Chrome (Android y compu) y necesita internet. En el celular, Chrome manda cada frase acumulada; la app une esos trozos para que no se repitan. Se pausa solo si pasan 3 minutos sin oírte o si sales de la app, y el texto se queda.
+- No hay límite de palabras ni de tiempo, ni escribiendo ni hablando. Se probó una descarga de casi 21 mil palabras y llegó completa a GitHub.
 - Leer la letra de una foto funciona bien con letra impresa o de molde. Con letra a mano puede fallar; la foto se guarda igual.
 - No hay notificaciones push: la semana se muestra al abrir la app.
 - El análisis es por reglas: cuenta palabras y expresiones, no entiende el sentido.
