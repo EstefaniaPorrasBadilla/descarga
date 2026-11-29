@@ -57,6 +57,7 @@ export function empezar({ inicial = "", idioma = "es-MX", alTexto, alEscuchar, a
   let base = inicial.trimEnd();
   let final = "";
   let reintento, silencio;
+  let fallos = 0;
   const inicio = Date.now();
   const unir = (...p) => p.filter(Boolean).join(" ");
   const vigilarSilencio = () => {
@@ -76,16 +77,20 @@ export function empezar({ inicial = "", idioma = "es-MX", alTexto, alEscuchar, a
     if (terminado) return;
     terminado = true; quiere = false;
     clearTimeout(silencio); clearTimeout(reintento);
-    rec.onresult = rec.onerror = rec.onend = null;
+    rec.onresult = rec.onerror = rec.onend = rec.onstart = null;
     try { rec.abort(); } catch { /* ya estaba cerrado */ }
     alEscuchar(false, Math.round((Date.now() - inicio) / 1000));
   }
+  // Se vuelve a prender en cuanto Chrome lo apaga por un silencio. Si el micrófono todavía
+  // no está listo, reintenta rápido y en silencio; solo avisa si falla varias veces seguidas.
   function arrancar() {
     if (!quiere || terminado) return;
     try { rec.start(); reconociendo = true; }
     catch (e) {
-      if (e && ["NotAllowedError", "SecurityError"].includes(e.name)) sinPermiso();
-      else { alMensaje("Reconectando el micrófono…"); reintento = setTimeout(arrancar, 800); }
+      if (e && ["NotAllowedError", "SecurityError"].includes(e.name)) { sinPermiso(); return; }
+      fallos++;
+      if (fallos > 4) alMensaje("Reconectando el micrófono…");
+      reintento = setTimeout(arrancar, fallos > 4 ? 800 : 60);
     }
   }
   function sinPermiso() {
@@ -97,8 +102,10 @@ export function empezar({ inicial = "", idioma = "es-MX", alTexto, alEscuchar, a
   rec.lang = idioma;
   rec.continuous = true;
   rec.interimResults = true;
+  rec.onstart = () => { fallos = 0; };
   rec.onresult = (ev) => {
     if (terminado) return;
+    fallos = 0;
     vigilarSilencio();
     const r = Array.from(ev.results).map((x) => ({ texto: x[0]?.transcript || "", final: x.isFinal }));
     final = unirTrozos(r.filter((x) => x.final).map((x) => x.texto));
@@ -118,7 +125,7 @@ export function empezar({ inicial = "", idioma = "es-MX", alTexto, alEscuchar, a
     base = unir(base, final);
     final = "";
     alTexto(base);
-    if (quiere) reintento = setTimeout(arrancar, 250); else cerrar();
+    if (quiere) arrancar(); else cerrar();
   };
 
   alMensaje("");

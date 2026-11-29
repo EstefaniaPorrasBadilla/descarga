@@ -8,7 +8,7 @@ import * as qr from "./qr.js";
 import { sincronizar, foto as traerFoto } from "./sincronizar.js";
 import { entradasDemo, frasesDemo } from "./demo.js";
 
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 const API = params.get("api") || "https://api.github.com";
