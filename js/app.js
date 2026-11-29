@@ -8,7 +8,7 @@ import * as qr from "./qr.js";
 import { sincronizar, foto as traerFoto } from "./sincronizar.js";
 import { entradasDemo, frasesDemo } from "./demo.js";
 
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 const params = new URLSearchParams(location.search);
 const DEMO = params.has("demo");
 const API = params.get("api") || "https://api.github.com";
@@ -119,6 +119,25 @@ function isoLocal(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${s}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
 }
 const nuevoId = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${Math.random().toString(36).slice(2, 6)}`;
+
+// Pregunta dentro de la app y responde true o false. No se usa confirm(): el panel de Claude
+// lo bloquea sin mostrar nada y el botón parece roto (ver «protocolo para crear apps»).
+function preguntar({ titulo, texto = "", si = "Sí", no = "Cancelar", peligro = false }) {
+  const d = $("#d-preguntar");
+  if (d.open) d.close();
+  $("#pr-titulo").textContent = titulo;
+  $("#pr-texto").textContent = texto;
+  $("#pr-texto").hidden = !texto;
+  $("#pr-si").textContent = si;
+  $("#pr-no").textContent = no;
+  $("#pr-si").classList.toggle("rojo", peligro);
+  d.returnValue = "";
+  return new Promise((ok) => {
+    d.addEventListener("close", () => ok(d.returnValue === "si"), { once: true });
+    d.showModal();
+    (peligro ? $("#pr-no") : $("#pr-si")).focus();
+  });
+}
 
 function aviso(txt, ms = 2600) {
   const a = $("#aviso");
@@ -681,7 +700,13 @@ async function guardarEntrada() {
 async function borrarEntrada() {
   const e = entradaAbierta;
   if (!e) return;
-  if (!confirm("¿Borrar esta descarga? Se quita de la app" + (config ? " y de tu repositorio de GitHub." : "."))) return;
+  const borrar = await preguntar({
+    titulo: "¿Borrar esta descarga?",
+    texto: "Se quita de la app" + (config ? " y de tu repositorio de GitHub." : "."),
+    si: "Sí, borrar",
+    peligro: true,
+  });
+  if (!borrar) return;
   if (e.sha) {
     const borradas = await datos.leerMeta("borradas", []);
     borradas.push({ id: e.id, sha: e.sha, foto: e.foto, shaFoto: e.shaFoto });
@@ -767,9 +792,15 @@ async function conectar() {
   pintarEstadoGitHub(r.ok ? `✓ Conectada a ${r.nombre} (privado). Todo está guardado.` : r.mensaje, r.ok);
 }
 
-function desconectar() {
+async function desconectar() {
   if (!config) return;
-  if (!confirm("¿Desconectar GitHub en este dispositivo? Tus descargas siguen aquí y en GitHub; solo dejan de subirse desde aquí.")) return;
+  const seguir = await preguntar({
+    titulo: "¿Desconectar GitHub aquí?",
+    texto: "Tus descargas siguen aquí y en GitHub; solo dejan de subirse desde este dispositivo.",
+    si: "Desconectar",
+    peligro: true,
+  });
+  if (!seguir || !config) return;
   config = null;
   quitarLS("github");
   $("#aj-token").value = "";
@@ -821,7 +852,12 @@ async function conectarConCodigo(d) {
   if (DEMO) return;
   if (!d) { aviso("No pude leer ese código. Vuelve a mostrarlo en tu otro dispositivo y escanéalo otra vez.", 5000); return; }
   if (config && config.owner === d.o && config.repo === d.r && config.token === d.t) { aviso("Este dispositivo ya estaba conectado ✓", 4000); return; }
-  if (!confirm(`¿Conectar este dispositivo a tu repositorio ${d.o}/${d.r}?`)) return;
+  const conectarlo = await preguntar({
+    titulo: "¿Conectar este dispositivo?",
+    texto: `Va a guardar tus descargas en tu repositorio ${d.o}/${d.r}.`,
+    si: "Sí, conectar",
+  });
+  if (!conectarlo) return;
   // Solo en pruebas locales se acepta otra dirección de GitHub dentro del código.
   const api = d.a && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? d.a : API;
   aviso("Conectando con tu GitHub…", 15000);

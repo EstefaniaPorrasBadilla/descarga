@@ -247,6 +247,9 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 650; margin: 0; letter-
 .ayuda ol { padding-left: 20px; margin: 8px 0 2px; }
 .ayuda a { color: var(--violeta); }
 .btn-primario svg { width: 18px; height: 18px; }
+.btn-primario.rojo { background: var(--rosa); color: var(--fondo); }
+.pregunta h3 { font-size: 20px; margin: 6px 0 8px; }
+.pregunta p { margin: 0; color: var(--tinta-suave); }
 .ancho { width: 100%; margin-top: 6px; }
 .centro { text-align: center; }
 .bloque-qr { background: var(--papel-2); border-radius: 14px; padding: 12px 14px; margin: 10px 0; font-size: 14px; }

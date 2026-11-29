@@ -252,6 +252,18 @@
     </form>
   </dialog>
 
+  <!-- Preguntar antes de algo importante. No se usa confirm(): el panel de Claude lo bloquea sin mostrar nada. -->
+  <dialog class="hoja pregunta" id="d-preguntar" aria-labelledby="pr-titulo">
+    <form method="dialog" class="hoja-cuerpo">
+      <h3 id="pr-titulo"></h3>
+      <p id="pr-texto"></p>
+      <div class="hoja-acciones">
+        <button class="btn-secundario" value="no" id="pr-no">Cancelar</button>
+        <button class="btn-primario" value="si" id="pr-si">Sí</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>
